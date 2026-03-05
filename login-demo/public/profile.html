@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Profile</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <h2>Profile</h2>
+    <div id="profile" class="card muted">Loading...</div>
+    <div class="mt-4">
+      <button id="logout" class="btn">Logout</button>
+      <a href="/" class="btn secondary">Home</a>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+  <script>
+    async function loadProfile() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        document.getElementById('profile').textContent = 'Not signed in.';
+        return;
+      }
+      const res = await fetch('/api/profile', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const json = await res.json();
+      const el = document.getElementById('profile');
+      if (res.ok && json.user) {
+        const u = json.user;
+        el.innerHTML = '<div><strong>' + escapeHtml(u.name) + '</strong></div>'
+          + '<div>' + escapeHtml(u.email) + '</div>'
+          + '<div class="muted">Joined: ' + escapeHtml(u.created_at) + '</div>';
+      } else {
+        el.textContent = json.error || 'Could not fetch profile';
+      }
+    }
+
+    document.getElementById('logout').addEventListener('click', () => {
+      localStorage.removeItem('token');
+      window.location.href = '/';
+    });
+
+    function escapeHtml(s) {
+      if (!s) return '';
+      return s.replace(/[&<>"'\/]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '/': '&#x2F;' })[c]; });
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>
